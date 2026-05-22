@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/codepanel.tsx","./src/components/history.tsx","./src/components/promptinput.tsx","./src/components/settings.tsx","./src/components/styleselector.tsx","./src/components/svgpreview.tsx","./src/hooks/useenhanceprompt.ts","./src/hooks/usegenerate.ts","./vite-env.d.ts"],"version":"5.9.3"}
