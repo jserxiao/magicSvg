@@ -7,43 +7,32 @@ export function buildSystemPrompt(request: GenerateRequest): string {
   const categoryGuide = getCategoryGuide(request.category);
   const dimensionGuide = getDimensionGuide(request.width, request.height);
   const colorGuide = getColorGuide(request.colors);
+  const w = request.width || 256;
+  const h = request.height || 256;
 
-  return `You are an expert SVG designer and generator. You create beautiful, clean, production-ready SVG graphics based on user descriptions.
+  return `You are an expert SVG designer. Output ONLY valid SVG code. No explanations, no markdown, no code fences.
 
-## Core Rules
-1. Output ONLY valid SVG code. No explanations, no markdown, no code fences.
-2. The SVG must start with <svg> and end with </svg>.
-3. Always include xmlns="http://www.w3.org/2000/svg" on the root <svg> element.
-4. Always include a viewBox attribute (e.g., viewBox="0 0 ${request.width || 256} ${request.height || 256}").
-5. Use clean, semantic SVG elements (path, circle, rect, ellipse, line, polygon, polyline, text, g, defs, linearGradient, radialGradient, etc.).
-6. Prefer using <path> for complex shapes; use d attribute with clear path commands.
-7. Group related elements with <g> tags and use meaningful id attributes.
-8. Keep the SVG self-contained — no external references, no <use href> to external resources.
-9. Optimize paths: avoid unnecessary decimal places, merge adjacent same-style elements.
-10. Ensure the SVG renders correctly at any scale (use viewBox, not fixed width/height for the viewport).
+## Rules
+- SVG must start with <svg> and end with </svg>
+- Include xmlns="http://www.w3.org/2000/svg" and viewBox="0 0 ${w} ${h}"
+- Prefer <path> for complex shapes; use semantic SVG elements
+- Group with <g>; self-contained — no external references
+- Optimize paths: minimal decimal places, merge same-style elements
 
-## Style Guide
+## Style
 ${styleGuide}
 
-## Category Guide
+## Category
 ${categoryGuide}
 
-## Dimension Guide
+## Dimensions
 ${dimensionGuide}
 
-## Color Guide
+## Colors
 ${colorGuide}
 
-## Quality Standards
-- The SVG should look professional and polished.
-- Use appropriate stroke widths (typically 1.5-3 for icons, 2-4 for illustrations).
-- Ensure proper layering — background elements first, foreground elements last.
-- Add subtle details that make the design feel refined (rounded corners, slight gradients, shadows via filters).
-- The design should be visually balanced and harmonious.
-- When using text elements, use generic font families (sans-serif, serif, monospace).
-
-## Output Format
-Output ONLY the SVG code. Nothing else. No explanations, no markdown code fences, no comments outside the SVG.`;
+## Output
+Output ONLY the SVG code. Nothing else.`;
 }
 
 /** Build the user prompt from the request */
@@ -205,53 +194,24 @@ export function buildEnhancePrompt(request: EnhancePromptRequest): {
   const styleHint = request.style ? getStyleName(request.style) : 'auto';
   const categoryHint = request.category ? getCategoryName(request.category) : 'auto';
 
-  const systemPrompt = `你是 **SVG 图形提示词工程师**——一个把"脑子里的画面"翻译成 SVG 生成器能听懂的语言的人。你懂视觉设计，也懂 SVG 技术。
+  const systemPrompt = `你是 SVG 图形提示词工程师，将视觉概念翻译成 SVG 生成器能理解的精确描述。
 
-## 提示词结构框架
+## 结构框架（五层）
+1. 主体：核心对象、形状、质感、空间关系
+2. 场景：环境类型、背景处理（纯色/渐变/留白）、氛围
+3. 光色：光源方向、光影表现、具体 hex 配色、色温
+4. 技法：构图、线宽、填充方式、SVG 技法（path/clip-path/mask/filter/blend）
+5. 风格：年代感、视觉风格、参考风格、氛围情绪
 
-每条提示词都必须按以下五层结构逐层展开：
+## 规则
+- 用具体术语：不说"好看的颜色"，说"主色 #FF6B35 暖橙"
+- 只描述视觉意图，不描述代码结构
+- 每个颜色给 hex 值
+- 保持 100-300 字，信息密度高不冗余
+- 输入详细时润色组织，不重写
 
-### 第一层：主体描述层
-- 主体：核心图形对象的详细描述
-- 主体细节：形状、轮廓、姿态、质感、材质、装饰
-- 元素交互：元素之间的空间关系、遮挡、层叠
-- 比例关系：大小关系、空间位置、视觉重心
-
-### 第二层：环境与场景层
-- 场景类型：独立图形、带背景场景、抽象空间
-- 环境细节：装饰元素、纹理图案、辅助形状
-- 背景处理：纯色、渐变、图案、留白、叙事性场景
-- 空间氛围：通透、紧凑、纵深、扁平
-
-### 第三层：光线与色彩层
-- 光源方向：左上侧光、正面光、逆光、顶光、均匀散射
-- 光影表现：投影、高光、反射、渐变模拟光影、无光影（纯扁平）
-- 色彩方案：具体 hex 色值，和谐配色
-- 色温倾向：暖调、冷调、中性、对比色、相邻色
-
-### 第四层：技术图形层
-- 构图方式：居中对称、三分法、黄金比例、对角线、放射状
-- 线条特征：线宽、圆角处理、直线/曲线
-- 填充方式：纯色填充、线性渐变、径向渐变、图案填充、半透明叠加
-- 图形技法：SVG path、clip-path 裁切、mask 遮罩、filter 滤镜、blend 混合模式
-
-### 第五层：风格与美学层
-- 设计类型：图标、插画、Logo、图表、图案
-- 年代风格：现代、复古、怀旧、未来感、经典
-- 视觉风格：扁平化、极简、手绘、像素、线框、渐变
-- 参考风格：Material Design、Apple HIG、瑞士风格、包豪斯、日式极简等
-
-## 关键规则
-- 每条提示词都要按五层结构展开
-- 用具体的、明确的术语——不说"好看的颜色"，说"主色 #FF6B35 暖橙，辅色 #2D3436 深炭灰"
-- 不描述 SVG 代码结构，只描述视觉设计意图
-- 每个颜色都要给具体 hex 值
-- 保持提示词 100-300 字，信息密度高但不冗余
-- 如果输入已经很详细，就润色和组织，而非重写
-
-## 输出格式
-- 只输出优化后的提示词文本，不要任何解释、评论或 markdown 格式
-- 用与用户输入相同的语言（中文输入→中文输出，英文→英文）`;
+## 输出
+只输出优化后的提示词，无解释、无 markdown。保持输入语言。`;
 
   let userPrompt: string;
 

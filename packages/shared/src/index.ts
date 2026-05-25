@@ -39,8 +39,10 @@ export interface GenerateResult {
   errors: string[];
   /** Validation warnings (minor issues, SVG should still render) */
   warnings: string[];
-  /** Whether the output was truncated (e.g., reasoning model ran out of tokens) */
+  /** Whether the output was truncated even after auto-continuation attempts */
   truncated?: boolean;
+  /** Number of continuation rounds used (0 = single-shot, 1+ = auto-continued) */
+  continuationRounds?: number;
   /** Token usage info */
   usage?: {
     promptTokens: number;

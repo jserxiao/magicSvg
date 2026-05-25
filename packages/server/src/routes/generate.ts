@@ -1,7 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import type { GenerateRequest, GenerateResult, EnhancePromptRequest, EnhancePromptResult } from '@magicsvg/shared';
 import { createAdapter, getLLMConfig } from '../llm/index.js';
-import { buildSystemPrompt, buildUserPrompt, buildEnhancePrompt } from '../prompt/index.js';
+import type { ChatMessage } from '../llm/adapter.js';
+import { buildSystemPrompt, buildUserPrompt, buildEnhancePrompt, getFewShotExample } from '../prompt/index.js';
 import { extractSvg, validateSvg, optimizeSvg } from '../svg/index.js';
 
 const router: Router = Router();
@@ -30,7 +31,16 @@ router.post('/', async (req: Request, res: Response) => {
     const systemPrompt = buildSystemPrompt(request);
     const userPrompt = buildUserPrompt(request);
 
-    const result = await adapter.generate(systemPrompt, userPrompt);
+    // Build few-shot messages from the single most relevant example
+    const fewShot = getFewShotExample(request.style, request.category);
+    const fewShotMessages: ChatMessage[] | undefined = fewShot
+      ? [
+          { role: 'user', content: fewShot.userPrompt },
+          { role: 'assistant', content: fewShot.assistantSvg },
+        ]
+      : undefined;
+
+    const result = await adapter.generate(systemPrompt, userPrompt, fewShotMessages);
 
     // Extract, validate, and optimize SVG
     const rawSvg = extractSvg(result.content);
@@ -46,6 +56,7 @@ router.post('/', async (req: Request, res: Response) => {
       errors: postValidation.errors,
       warnings: postValidation.warnings,
       truncated: result.truncated,
+      continuationRounds: result.continuationRounds,
       usage: result.usage,
       model: result.model,
       timestamp: Date.now(),
@@ -96,6 +107,15 @@ router.post('/stream', async (req: Request, res: Response) => {
     const systemPrompt = buildSystemPrompt(request);
     const userPrompt = buildUserPrompt(request);
 
+    // Build few-shot messages from the single most relevant example
+    const fewShot = getFewShotExample(request.style, request.category);
+    const fewShotMessages: ChatMessage[] | undefined = fewShot
+      ? [
+          { role: 'user', content: fewShot.userPrompt },
+          { role: 'assistant', content: fewShot.assistantSvg },
+        ]
+      : undefined;
+
     const result = await adapter.generateStream(
       systemPrompt,
       userPrompt,
@@ -103,7 +123,8 @@ router.post('/stream', async (req: Request, res: Response) => {
         if (event.type === 'delta' && event.content) {
           res.write(`data: ${JSON.stringify({ type: 'delta', content: event.content })}\n\n`);
         }
-      }
+      },
+      fewShotMessages
     );
 
     // Extract, validate, and optimize the complete SVG
@@ -121,6 +142,7 @@ router.post('/stream', async (req: Request, res: Response) => {
       errors: postValidation.errors,
       warnings: postValidation.warnings,
       truncated: result.truncated,
+      continuationRounds: result.continuationRounds,
       usage: result.usage,
       model: result.model,
       timestamp: Date.now(),

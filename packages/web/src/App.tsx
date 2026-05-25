@@ -198,7 +198,7 @@ function App() {
                 </div>
                 {result.truncated && (
                   <div className="mt-1.5 bg-yellow-900/30 border border-yellow-800 rounded px-2 py-1">
-                    <p className="text-xs text-yellow-400">⚠️ 输出被截断（模型 token 不足），已自动补全闭合标签。建议使用非推理模型如 deepseek-chat 获得完整结果。</p>
+                    <p className="text-xs text-yellow-400">⚠️ 输出被截断（模型 token 不足），已自动续写 {result.continuationRounds ?? 0} 轮并补全闭合标签。建议使用非推理模型如 deepseek-chat 获得完整结果。</p>
                   </div>
                 )}
                 {result.warnings && result.warnings.length > 0 && (

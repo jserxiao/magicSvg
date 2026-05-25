@@ -7,28 +7,20 @@ export interface FewShotExample {
   assistantSvg: string;
 }
 
-/** Get few-shot examples based on style and category */
-export function getFewShotExamples(style?: string, category?: string): FewShotExample[] {
-  // Return a curated set of examples that demonstrate high-quality SVG output
-  const examples: FewShotExample[] = [];
-
-  // Always include the heart icon example as a baseline
-  examples.push(HEART_ICON_EXAMPLE);
-
-  // Add style-specific example
-  if (style === 'flat' || style === 'minimal') {
-    examples.push(STAR_ICON_EXAMPLE);
-  }
-
+/**
+ * Get the single most relevant few-shot example based on style and category.
+ * Returns at most 1 example to minimize context length.
+ */
+export function getFewShotExample(style?: string, category?: string): FewShotExample | null {
+  // Pick the most relevant example for the request
   if (style === 'handdrawn') {
-    examples.push(HANDDRAWN_SUN_EXAMPLE);
+    return HANDDRAWN_SUN_EXAMPLE;
   }
-
   if (category === 'illustration' || category === 'logo') {
-    examples.push(MOUNTAIN_ILLUSTRATION_EXAMPLE);
+    return MOUNTAIN_ILLUSTRATION_EXAMPLE;
   }
-
-  return examples;
+  // Default: heart icon as a compact, universally applicable baseline
+  return HEART_ICON_EXAMPLE;
 }
 
 const HEART_ICON_EXAMPLE: FewShotExample = {

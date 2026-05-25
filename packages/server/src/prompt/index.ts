@@ -1,2 +1,2 @@
 export { buildSystemPrompt, buildUserPrompt, buildEnhancePrompt } from './engine.js';
-export { getFewShotExamples } from './examples.js';
+export { getFewShotExample } from './examples.js';
